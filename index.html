@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11152c">
+  <title>Dice Roller</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-rounded, "Segoe UI", system-ui, -apple-system, sans-serif;
+      --ink: #f8f9ff;
+      --muted: #b8bdd9;
+      --accent: #ffcf56;
+      --accent-2: #ff8b4d;
+      --die-size: clamp(7.5rem, 25vw, 12.5rem);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100svh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(114, 87, 255, .35), transparent 32rem),
+        radial-gradient(circle at 85% 85%, rgba(255, 90, 95, .22), transparent 30rem),
+        linear-gradient(145deg, #11152c, #20254a 55%, #151a35);
+    }
+
+    main {
+      width: min(58rem, calc(100% - 2rem));
+      padding: clamp(1.5rem, 5vw, 3.5rem);
+      text-align: center;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 2rem;
+      background: rgba(15, 18, 40, .7);
+      box-shadow: 0 2rem 6rem rgba(0,0,0,.35), inset 0 1px rgba(255,255,255,.09);
+      backdrop-filter: blur(14px);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.1rem, 7vw, 4.3rem);
+      line-height: .95;
+      letter-spacing: -.055em;
+    }
+
+    .tagline {
+      margin: .8rem 0 clamp(1.5rem, 5vw, 2.75rem);
+      color: var(--muted);
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+    }
+
+    .dice {
+      display: flex;
+      justify-content: center;
+      gap: clamp(1rem, 5vw, 3rem);
+      perspective: 900px;
+    }
+
+    .die {
+      width: var(--die-size);
+      aspect-ratio: 1;
+      display: grid;
+      grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+      padding: 13%;
+      border-radius: 22%;
+      background: linear-gradient(145deg, #fff, #e9ebf5);
+      box-shadow:
+        0 1.1rem 2rem rgba(0,0,0,.32),
+        inset .5rem .5rem 1.1rem rgba(255,255,255,.9),
+        inset -.6rem -.7rem 1.2rem rgba(115,120,155,.25);
+      transform-style: preserve-3d;
+    }
+
+    .die.rolling:first-child { animation: tumble-left .22s linear infinite; }
+    .die.rolling:last-child { animation: tumble-right .19s linear infinite; }
+
+    .pip {
+      width: clamp(.9rem, calc(var(--die-size) * .17), 2.1rem);
+      aspect-ratio: 1;
+      place-self: center;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #535876, #14172d 68%);
+      box-shadow: inset .12rem .18rem .25rem rgba(0,0,0,.45), 0 1px rgba(255,255,255,.35);
+    }
+
+    .controls { margin-top: clamp(1.5rem, 5vw, 2.75rem); }
+
+    button {
+      min-width: min(100%, 19rem);
+      min-height: 3.75rem;
+      padding: .9rem 2rem;
+      border: 0;
+      border-radius: 999px;
+      color: #211a08;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 .75rem 1.7rem rgba(255,139,77,.27), inset 0 1px rgba(255,255,255,.5);
+      font: 800 clamp(1.05rem, 3vw, 1.3rem)/1 inherit;
+      letter-spacing: .075em;
+      cursor: pointer;
+      transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:hover:not(:disabled) { transform: translateY(-3px); filter: brightness(1.06); }
+    button:active:not(:disabled) { transform: translateY(1px) scale(.98); }
+    button:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
+    button:disabled { cursor: wait; filter: saturate(.65); }
+
+    .total {
+      min-height: 2.4rem;
+      margin: 1.15rem 0 0;
+      color: var(--muted);
+      font-size: clamp(1.15rem, 3vw, 1.45rem);
+      font-weight: 650;
+    }
+
+    .total output { color: var(--accent); font-size: 1.35em; font-weight: 900; }
+
+    @keyframes tumble-left {
+      0% { transform: rotate(0) rotateX(0) scale(1); }
+      50% { transform: rotate(-10deg) rotateX(28deg) translateY(-.35rem) scale(.96); }
+      100% { transform: rotate(0) rotateX(0) scale(1); }
+    }
+
+    @keyframes tumble-right {
+      0% { transform: rotate(0) rotateY(0) scale(1); }
+      50% { transform: rotate(11deg) rotateY(-28deg) translateY(.3rem) scale(.97); }
+      100% { transform: rotate(0) rotateY(0) scale(1); }
+    }
+
+    @media (max-width: 28rem) {
+      main { width: min(100% - 1rem, 58rem); padding-inline: 1rem; border-radius: 1.4rem; }
+      .dice { gap: .75rem; }
+      :root { --die-size: min(42vw, 9.5rem); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Roll the Dice</h1>
+    <p class="tagline">Press the button and let chance decide.</p>
+
+    <div class="dice" aria-label="Two dice">
+      <div class="die" id="die-one" role="img" aria-label="Die one: 3"></div>
+      <div class="die" id="die-two" role="img" aria-label="Die two: 4"></div>
+    </div>
+
+    <div class="controls">
+      <button id="roll" type="button">ROLL DICE</button>
+      <p class="total" aria-live="polite" aria-atomic="true">Total: <output id="total">7</output></p>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const layouts = {
+        1: [5],
+        2: [1, 9],
+        3: [1, 5, 9],
+        4: [1, 3, 7, 9],
+        5: [1, 3, 5, 7, 9],
+        6: [1, 3, 4, 6, 7, 9]
+      };
+      const dice = [document.querySelector("#die-one"), document.querySelector("#die-two")];
+      const button = document.querySelector("#roll");
+      const total = document.querySelector("#total");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      function randomFace() {
+        const values = new Uint32Array(1);
+        const unbiasedLimit = 4294967292; // Largest multiple of 6 below 2^32.
+        do {
+          crypto.getRandomValues(values);
+        } while (values[0] >= unbiasedLimit);
+        return (values[0] % 6) + 1;
+      }
+
+      function draw(die, value, number) {
+        die.replaceChildren(...layouts[value].map(position => {
+          const pip = document.createElement("span");
+          pip.className = "pip";
+          pip.style.gridArea = `${Math.ceil(position / 3)} / ${((position - 1) % 3) + 1}`;
+          pip.setAttribute("aria-hidden", "true");
+          return pip;
+        }));
+        die.setAttribute("aria-label", `Die ${number}: ${value}`);
+      }
+
+      function roll() {
+        if (button.disabled) return;
+        button.disabled = true;
+        button.textContent = "ROLLING…";
+        total.closest(".total").firstChild.textContent = "Rolling… ";
+        total.textContent = "";
+        dice.forEach(die => die.classList.add("rolling"));
+
+        const duration = reducedMotion.matches ? 120 : 1000;
+        const interval = window.setInterval(() => {
+          dice.forEach((die, index) => draw(die, randomFace(), index + 1));
+        }, reducedMotion.matches ? 60 : 75);
+
+        window.setTimeout(() => {
+          window.clearInterval(interval);
+          const results = [randomFace(), randomFace()];
+          results.forEach((value, index) => draw(dice[index], value, index + 1));
+          dice.forEach(die => die.classList.remove("rolling"));
+          total.closest(".total").firstChild.textContent = "Total: ";
+          total.textContent = String(results[0] + results[1]);
+          button.disabled = false;
+          button.textContent = "ROLL AGAIN";
+          button.focus({ preventScroll: true });
+        }, duration);
+      }
+
+      draw(dice[0], 3, 1);
+      draw(dice[1], 4, 2);
+      button.addEventListener("click", roll);
+    })();
+  </script>
+</body>
+</html>
